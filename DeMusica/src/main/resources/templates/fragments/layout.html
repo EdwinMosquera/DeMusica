@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} ?: 'DeMusica'">DeMusica</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/demusica.css}">
+</head>
+<body>
+
+<!-- ============== NAVBAR ============== -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg dm-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand dm-brand" th:href="@{/}">
+            <img th:src="@{/img/logo.png}" alt="DeMusica" class="dm-brand-logo">
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarMain" aria-controls="navbarMain"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <form class="d-flex flex-grow-1 mx-lg-4 my-2 my-lg-0"
+                  th:action="@{/buscar}" method="get">
+            <!--<div class="input-group dm-search">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input class="form-control" type="search" name="q"
+                           placeholder="Buscar instrumentos, marcas..." aria-label="Buscar"
+                           th:value="${termino}">
+                </div>-->
+            </form>
+
+            <ul class="navbar-nav align-items-lg-center">
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','EMPLEADO')">
+                    <a class="nav-link" th:href="@{/admin}">
+                        <i class="bi bi-speedometer2"></i> Panel
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <button type="button" class="btn dm-btn-cart position-relative"
+                            data-bs-toggle="modal" data-bs-target="#modalCarrito">
+                        <i class="bi bi-bag"></i>
+                        <span class="d-none d-lg-inline ms-1">Carrito</span>
+                        <span id="cart-badge"
+                              class="position-absolute top-0 start-100 translate-middle badge rounded-pill dm-badge">0</span>
+                    </button>
+                </li>
+
+                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+
+                    <a class="nav-link dropdown-toggle"
+                       href="javascript:void(0)"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="true"
+                       aria-expanded="false">
+
+                        <i class="bi bi-person-circle"></i>
+                        <span sec:authentication="name">usuario</span>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end dm-dropdown">
+
+                        <li sec:authorize="hasRole('CLIENTE')">
+                            <a class="dropdown-item" th:href="@{/mis-pedidos}">
+                                <i class="bi bi-receipt"></i> Mis pedidos
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" th:href="@{/mi-cuenta/clave}">
+                                <i class="bi bi-shield-lock"></i> Cambiar contraseña
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <li>
+                            <form th:action="@{/logout}" method="post" class="d-inline">
+                                <button type="submit" class="dropdown-item">
+                                    <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+                                </button>
+                            </form>
+                        </li>
+
+                    </ul>
+                </li>
+
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="nav-link" th:href="@{/login}">
+                        <i class="bi bi-box-arrow-in-right"></i> Ingresar
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="btn dm-btn-primary ms-lg-2" th:href="@{/registro}">Crear cuenta</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ============== MODAL CARRITO ============== -->
+<div th:fragment="modalCarrito" class="modal fade" id="modalCarrito"
+     tabindex="-1" aria-labelledby="modalCarritoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content dm-modal">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalCarritoLabel">
+                    <i class="bi bi-bag"></i> Tu carrito
+                </h5>
+                <button type="button" class="btn-close btn-close-white"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="carrito-items"></div>
+                <small class="text-muted d-block mt-3">
+                    <i class="bi bi-info-circle"></i>
+                    Los productos no quedan reservados: permanecen
+                    <span th:text="${carritoGlobal != null ? carritoGlobal.minutos : 30}">30</span>
+                    minutos en el carrito y el stock se confirma al pedir.
+                </small>
+            </div>
+            <div class="modal-footer flex-column align-items-stretch">
+                <div id="carrito-resumen-stock"></div>
+                <div class="d-flex justify-content-between mb-3">
+                    <div id="carrito-desglose" class="dm-desglose"></div>
+                    <span class="dm-total-label">Total</span>
+                    <span id="carrito-total" class="dm-total-value">$0</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button id="btn-vaciar" type="button" class="btn btn-outline-secondary flex-grow-1">
+                        <i class="bi bi-trash"></i> Vaciar
+                    </button>
+                    <button id="btn-checkout" type="button" class="btn dm-btn-primary flex-grow-1">
+                        <i class="bi bi-whatsapp"></i> Pedir por WhatsApp
+                    </button>
+                </div>
+                <small id="checkout-msg" class="text-center mt-2 d-block"></small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============== TOAST CONTAINER ============== -->
+<div th:fragment="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-container"></div>
+
+<!-- ============== FOOTER ============== -->
+<footer th:fragment="footer" class="dm-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <img th:src="@{/img/logo.png}" alt="DeMusica" class="dm-footer-logo">
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.88rem;">
+                    Tu destino para instrumentos musicales de calidad profesional.
+                    Curados con criterio en Medellin, Colombia.
+                </p>
+
+                <!-- Redes sociales: se configuran en application.properties
+                     (tienda.redes.*). Las que queden vacias no se pintan. -->
+                <div class="dm-redes" th:if="${redesGlobal != null and redesGlobal.hayRedes}">
+                    <a th:each="red : ${redesGlobal.activas}"
+                       th:href="${red.url()}"
+                       th:title="${red.nombre()}"
+                       th:attr="aria-label=${red.nombre()}"
+                       target="_blank" rel="noopener noreferrer"
+                       class="dm-red">
+                        <i class="bi" th:classappend="' ' + ${red.icono()}"></i>
+                    </a>
+                    <a th:if="${pagoGlobal != null and pagoGlobal.whatsapp != null and !pagoGlobal.whatsapp.isBlank()}"
+                       th:href="@{https://wa.me/{numero}(numero=${pagoGlobal.whatsapp})}"
+                       title="WhatsApp" aria-label="WhatsApp"
+                       target="_blank" rel="noopener noreferrer"
+                       class="dm-red dm-red-whatsapp">
+                        <i class="bi bi-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <h6 style="color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.75rem; margin-bottom: 0.8rem;">Enlaces</h6>
+                <a th:href="@{/metodos-de-pago}" style="color: var(--text-muted); display: block; font-size: 0.88rem; margin-bottom: 6px;">Metodos de pago</a>
+                <a href="#" style="color: var(--text-muted); display: block; font-size: 0.88rem; margin-bottom: 6px;">Contacto</a>
+                <a href="#" style="color: var(--text-muted); display: block; font-size: 0.88rem; margin-bottom: 6px;">Envios</a>
+                <a href="#" style="color: var(--text-muted); display: block; font-size: 0.88rem; margin-bottom: 6px;">Politica de privacidad</a>
+            </div>
+            <div class="col-md-4">
+                <h6 style="color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.75rem; margin-bottom: 0.8rem;">Newsletter</h6>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.8rem;">Recibe novedades y ofertas exclusivas.</p>
+                <div class="d-flex gap-2">
+                    <input class="dm-input" placeholder="tu@email.com" style="border-radius: 50px;">
+                    <button class="dm-btn-primary" type="button">OK</button>
+                </div>
+            </div>
+        </div>
+        <div style="border-top: 1px solid var(--border-subtle); margin-top: 1.5rem; padding-top: 1rem; text-align: center; color: var(--text-muted); font-size: 0.82rem;">
+            &copy; 2026 DeMusica &middot; Tienda de instrumentos musicales
+        </div>
+    </div>
+</footer>
+
+<!-- ============== BOTÓN FLOTANTE WHATSAPP ============== -->
+<a th:fragment="whatsappFloat"
+   th:href="@{https://wa.me/{numero}(numero=${pagoGlobal != null ? pagoGlobal.whatsapp : '573004100837'}, text='Hola, quiero más información sobre sus instrumentos')}"
+   target="_blank" rel="noopener"
+   class="dm-whatsapp-float"
+   aria-label="Escríbenos por WhatsApp"
+   title="Escríbenos por WhatsApp">
+    <i class="bi bi-whatsapp"></i>
+</a>
+
+<!-- ============== SCRIPTS ============== -->
+<!-- ============== SCRIPTS ============== -->
+<div th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:inline="javascript">
+        // Config inyectada desde PagoConfig (application.properties)
+        window.TIENDA_CONFIG = {
+            whatsapp: /*[[${pagoGlobal != null ? pagoGlobal.whatsapp : '573004100837'}]]*/ "573004100837",
+            nombre:   "DeMusica",
+            carritoMinutos: /*[[${carritoGlobal != null ? carritoGlobal.minutos : 30}]]*/ 30,
+            carritoAvisarMinutos: /*[[${carritoGlobal != null ? carritoGlobal.avisarMinutos : 5}]]*/ 5
+        };
+    </script>
+    <script th:src="@{/js/carrito.js}"></script>
+</div>
+
+</body>
+</html>

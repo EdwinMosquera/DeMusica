@@ -1,0 +1,38 @@
+services:
+  demusica:
+    build: DeMusica
+    container_name: demusica-app
+    mem_limit: 512m
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: "jdbc:mysql://demusicaDocker:3306/demusica?useSSL=false&serverTimezone=America/Bogota&allowPublicKeyRetrieval=true&characterEncoding=UTF-8"
+      DB_USER: us_demusica
+      DB_PASSWORD: PPI_98765
+    restart: always
+    depends_on:
+      demusicaDocker:
+          condition: service_healthy
+
+  demusicaDocker:
+    image: mysql:8.0.33
+    container_name: demusica-mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: Admin123
+      MYSQL_DATABASE: demusica
+      MYSQL_USER: us_demusica
+      MYSQL_PASSWORD: PPI_98765
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: always
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      timeout: 10s
+      retries: 10
+      interval: 10s
+      start_period: 30s
+
+volumes:
+  mysql_data:

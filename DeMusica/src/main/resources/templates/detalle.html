@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb dm-breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Catalogo</a></li>
+            <li class="breadcrumb-item active" th:text="${producto.categoria.nombreCat}">Categoria</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5 align-items-start">
+        <div class="col-lg-6">
+            <div class="dm-detail-img">
+                <img th:src="@{'/uploads/productos/' + ${producto.imagenUrlPro}}"
+                     th:alt="${producto.nombrePro}"
+                     onerror="this.src='/img/placeholder.svg'">
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <small class="dm-detail-brand" th:text="${producto.marca.nombreMar}">Marca</small>
+            <h1 class="dm-detail-title" th:text="${producto.nombrePro}">Producto</h1>
+
+            <div class="dm-detail-tags my-3">
+                <span class="badge dm-badge-soft" th:text="${producto.categoria.nombreCat}">Categoria</span>
+                <span class="badge dm-badge-soft" th:text="${producto.modelo.nombreMod}">Modelo</span>
+                <span class="badge dm-badge-state" th:text="${producto.estadoProducto.nombreEpr}">Estado</span>
+            </div>
+
+            <p class="dm-detail-desc" th:text="${producto.descripcionPro}">Descripcion</p>
+
+            <div class="dm-detail-price"
+                 th:text="${'$' + #numbers.formatInteger(producto.precioVentaPro, 0, 'POINT')}">$0</div>
+
+            <p class="dm-stock mb-2">
+                <i class="bi bi-box-seam"></i>
+                <span th:if="${stock > 0}" th:text="${stock} + ' disponibles en stock'">10 disponibles</span>
+                <span th:if="${stock == 0}" class="text-warning">Sin stock</span>
+            </p>
+
+            <p th:if="${motivo != null}" class="alert alert-warning py-2 px-3 mb-4"
+               th:text="${motivo}">Motivo</p>
+
+            <div class="d-flex gap-3">
+                <button type="button"
+                        class="btn dm-btn-primary btn-lg"
+                        th:classappend="${motivo != null} ? ' dm-btn-add-off' : ''"
+                        th:attr="data-id=${producto.idProductoPro},
+                 data-nombre=${producto.nombrePro},
+                 data-precio=${producto.precioVentaPro},
+                 data-imagen=@{'/uploads/productos/' + ${producto.imagenUrlPro}},
+                 data-stock=${stock},
+                 data-no-disponible=${motivo}"
+                        onclick="agregarAlCarrito({
+                    id: Number(this.dataset.id),
+                    nombre: this.dataset.nombre,
+                    precio: Number(this.dataset.precio),
+                    imagen: this.dataset.imagen,
+                    stock: Number(this.dataset.stock),
+                    noDisponible: this.dataset.noDisponible
+                });">
+                    <i class="bi bi-bag-plus"></i> Agregar al carrito
+                </button>
+                <a th:href="@{/}" class="btn dm-btn-outline btn-lg">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: modalCarrito}"></div>
+<div th:replace="~{fragments/layout :: toastContainer}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: whatsappFloat}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

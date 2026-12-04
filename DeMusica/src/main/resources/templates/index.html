@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<!-- HERO solo en home, no en busqueda -->
+<section th:if="${termino == null}" class="dm-hero">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-7 fade-up">
+                <h1 class="dm-hero-title">
+                    Encuentra Tu<br>
+                    <span style="color: var(--accent);">Instrumento</span> Ideal
+                </h1>
+                <p class="dm-hero-subtitle">
+                    Explora nuestra coleccion premium de guitarras, pianos, baterias y mas.
+                    Calidad profesional, los mejores precios.
+                </p>
+                <a href="#catalogo" class="dm-btn-primary btn-lg me-2">
+                    <i class="bi bi-fire"></i> Ver Ofertas
+                </a>
+                <a sec:authorize="!isAuthenticated()" th:href="@{/registro}" class="dm-btn-outline btn-lg">
+                    Crear Cuenta
+                </a>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-end">
+                <div class="dm-hero-art">
+                    <i class="bi bi-music-note-beamed"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<main class="container py-5" id="catalogo">
+
+    <div class="dm-categorias-tabs mb-4">
+        <a th:href="@{/}"
+           class="dm-cat-pill"
+           th:classappend="${categoriaActiva == null} ? 'activa' : ''">
+            Todos
+        </a>
+
+        <a th:each="cat : ${categorias}"
+           th:href="@{/(categoria=${cat.idCategoriaCat})}"
+           class="dm-cat-pill"
+           th:classappend="${categoriaActiva != null and categoriaActiva == cat.idCategoriaCat} ? 'activa' : ''"
+           th:text="${cat.nombreCat}">
+            Categoria
+        </a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(productos)}" class="text-center py-5 dm-empty">
+        <i class="bi bi-search display-4 d-block mb-3"></i>
+        <p>No encontramos productos para tu busqueda.</p>
+        <a th:href="@{/}" class="btn dm-btn-outline">Ver todo el catalogo</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3"
+             th:each="p  : ${productos}">
+            <article class="dm-card h-100 fade-up">
+                <a th:href="@{/productos/detalle/{id}(id=${p.idProductoPro})}" class="dm-card-link">
+                    <div class="dm-card-img-wrap">
+                        <img th:src="@{'/uploads/productos/' + ${p.imagenUrlPro}}"
+                             class="img-fluid"
+                             onerror="this.src='/img/placeholder.svg'">
+                    </div>
+                </a>
+                <div class="dm-card-body">
+                    <small class="dm-card-brand" th:text="${p.marca != null} ? ${p.marca.nombreMar} : 'Sin marca'">Marca</small>
+                    <h6 class="dm-card-title" th:text="${p.nombrePro}">Producto</h6>
+                    <div class="dm-card-meta">
+                        <span class="dm-card-cat" th:text="${p.categoria != null} ? ${p.categoria.nombreCat} : 'Sin categoria'">Categoria</span>
+                        <span th:if="${motivos[p.idProductoPro] != null}"
+                              class="dm-card-cat dm-card-cat-off"
+                              th:text="${p.estadoProducto != null and (p.estadoProducto.nombreEpr.equalsIgnoreCase('AGOTADO') or p.estadoProducto.nombreEpr.equalsIgnoreCase('DESCONTINUADO'))}
+                                       ? ${p.estadoProducto.nombreEpr} : 'Sin stock'">No disponible</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <strong class="dm-card-price"
+                                th:text="${'$' + #numbers.formatInteger(p.precioVentaPro, 0, 'POINT')}">$0</strong>
+                        <button class="btn dm-btn-add" type="button"
+                                th:classappend="${motivos[p.idProductoPro] != null} ? ' dm-btn-add-off' : ''"
+                                th:title="${motivos[p.idProductoPro]} ?: 'Agregar al carrito'"
+                                th:attr="data-anadir-id=${p.idProductoPro},
+                                         data-no-disponible=${motivos[p.idProductoPro]}">
+                            <i class="bi bi-bag-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: modalCarrito}"></div>
+<div th:replace="~{fragments/layout :: toastContainer}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: whatsappFloat}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

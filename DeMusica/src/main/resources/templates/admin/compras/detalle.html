@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+        <header class="dm-admin-header">
+            <h1 class="h3 mb-0">
+                <i class="bi bi-cart-plus"></i> Compra #<span th:text="${compra.idCompraCom}">1</span>
+            </h1>
+            <a th:href="@{/admin/compras}" class="btn dm-btn-outline">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </header>
+
+        <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="dm-admin-section-card">
+            <div class="row">
+                <div class="col-md-3"><small>Fecha</small><div th:text="${#temporals.format(compra.fechaCompraCom, 'yyyy-MM-dd')}"></div></div>
+                <div class="col-md-3"><small>Proveedor</small><div th:text="${compra.proveedor.nombreProv}"></div></div>
+                <div class="col-md-3"><small>Empleado</small><div th:text="${compra.empleado.persona.nombreCompleto}"></div></div>
+                <div class="col-md-3"><small>Estado</small>
+                    <div><span class="badge dm-badge-state" th:text="${compra.estadoCompra.nombreEcom}"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dm-admin-section-card mt-4">
+            <h5>Lineas</h5>
+            <div class="dm-table-wrap">
+                <table class="table dm-table align-middle">
+                    <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th class="text-end">Subtotal</th></tr></thead>
+                    <tbody>
+                        <tr th:each="d : ${compra.detalles}">
+                            <td th:text="${d.producto.nombrePro}">Producto</td>
+                            <td th:text="${d.cantidadDet}">1</td>
+                            <td th:text="${'$' + #numbers.formatInteger(d.precioUnitarioDet, 0, 'POINT')}">$0</td>
+                            <td class="text-end" th:text="${'$' + #numbers.formatInteger(d.precioUnitarioDet * d.cantidadDet, 0, 'POINT')}">$0</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="3" class="text-end"><strong>Total</strong></td>
+                            <td class="text-end"><strong th:text="${'$' + #numbers.formatInteger(compra.totalCom, 0, 'POINT')}">$0</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="dm-admin-section-card mt-4">
+            <h5>Cambiar estado</h5>
+            <form th:action="@{'/admin/compra/' + ${compra.idCompraCom} + '/estado'}" method="post"
+                  class="d-flex gap-2">
+                <select name="idEstado" class="form-select dm-input" required>
+                    <option th:each="e : ${estados}"
+                            th:value="${e.idEstadoEcom}"
+                            th:text="${e.nombreEcom}"
+                            th:selected="${e.idEstadoEcom == compra.estadoCompra.idEstadoEcom}"></option>
+                </select>
+                <button type="submit" class="btn dm-btn-primary">
+                    <i class="bi bi-check-lg"></i> Actualizar
+                </button>
+            </form>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

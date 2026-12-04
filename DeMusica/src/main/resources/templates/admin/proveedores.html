@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+        <header class="dm-admin-header">
+            <h1 class="h3 mb-0"><i class="bi bi-truck"></i> Proveedores</h1>
+        </header>
+
+        <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="dm-admin-section-card"
+                     th:if="${permisos.insertar('/admin/proveedores')}">
+                    <h5>Nuevo proveedor</h5>
+                    <form th:action="@{/admin/proveedores/guardar}" th:object="${nuevo}" method="post">
+                        <div class="mb-2">
+                            <label class="form-label">NIT</label>
+                            <input type="text" class="form-control dm-input"
+                                   th:field="*{nitProv}" required maxlength="11">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Nombre</label>
+                            <input type="text" class="form-control dm-input"
+                                   th:field="*{nombreProv}" required maxlength="100">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Telefono</label>
+                            <input type="tel" class="form-control dm-input"
+                                   th:field="*{telefonoProv}" maxlength="10">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Correo</label>
+                            <input type="email" class="form-control dm-input"
+                                   th:field="*{correoProv}" maxlength="100">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Direccion</label>
+                            <input type="text" class="form-control dm-input"
+                                   th:field="*{direccionProv}" maxlength="100">
+                        </div>
+                        <button type="submit" class="btn dm-btn-primary w-100">
+                            <i class="bi bi-plus-lg"></i> Guardar
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="dm-table-wrap">
+                    <table class="table dm-table align-middle">
+                        <thead>
+                            <tr><th>NIT</th><th>Nombre</th><th>Telefono</th><th>Correo</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="p : ${proveedores}">
+                                <td th:text="${p.nitProv}">000</td>
+                                <td th:text="${p.nombreProv}">Proveedor</td>
+                                <td th:text="${p.telefonoProv}">300</td>
+                                <td th:text="${p.correoProv}">@</td>
+                                <td class="text-end">
+                                    <form th:if="${permisos.eliminar('/admin/proveedores')}" th:action="@{'/admin/proveedores/eliminar/' + ${p.nitProv}}"
+                                          method="post" class="d-inline"
+                                          onsubmit="return confirm('Eliminar?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

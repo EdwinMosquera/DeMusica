@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+
+        <!-- ====== Encabezado ====== -->
+        <header class="dm-dashboard-head">
+            <div>
+                <h1 class="dm-dashboard-title">Dashboard</h1>
+                <p class="dm-dashboard-subtitle">Resumen general del sistema</p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="dm-dashboard-date"
+                      th:text="${#temporals.format(fechaHoy, 'yyyy-MM-dd')}">2026-05-24</span>
+                <a th:href="@{/logout}"
+                   onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+                   class="btn dm-btn-outline btn-sm">
+                    <i class="bi bi-box-arrow-right"></i> Salir
+                </a>
+                <form id="logout-form" th:action="@{/logout}" method="post" class="d-none"></form>
+            </div>
+        </header>
+
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <!-- ====== KPIs ====== -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="dm-stat-card">
+                    <div class="dm-stat-icon dm-icon-warn"><i class="bi bi-music-note-list"></i></div>
+                    <div>
+                        <strong th:text="${totalProductos}">0</strong>
+                        <small>Productos</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="dm-stat-card">
+                    <div class="dm-stat-icon dm-icon-success"><i class="bi bi-box-seam"></i></div>
+                    <div>
+                        <strong th:text="${totalStock}">0</strong>
+                        <small>Uds. en Stock</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="dm-stat-card">
+                    <div class="dm-stat-icon dm-icon-info"><i class="bi bi-receipt"></i></div>
+                    <div>
+                        <strong th:text="${totalPedidos}">0</strong>
+                        <small>Pedidos</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="dm-stat-card">
+                    <div class="dm-stat-icon"><i class="bi bi-currency-dollar"></i></div>
+                    <div>
+                        <strong th:text="${facturadoCorto}">$0</strong>
+                        <small>Facturado</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="dm-stat-card">
+                    <div class="dm-stat-icon dm-icon-danger"><i class="bi bi-people-fill"></i></div>
+                    <div>
+                        <strong th:text="${totalClientes}">0</strong>
+                        <small>Clientes</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="dm-stat-card">
+                    <div class="dm-stat-icon dm-icon-muted"><i class="bi bi-truck"></i></div>
+                    <div>
+                        <strong th:text="${totalProveedores}">0</strong>
+                        <small>Proveedores</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== Paneles inferiores ====== -->
+        <div class="row g-3">
+            <!-- Ultimos pedidos -->
+            <div class="col-12 col-lg-6">
+                <div class="dm-panel">
+                    <div class="dm-panel-head">Ultimos pedidos</div>
+                    <div th:if="${#lists.isEmpty(ultimosPedidos)}" class="dm-panel-empty">
+                        <i class="bi bi-inbox d-block mb-2" style="font-size: 1.5rem;"></i>
+                        Aun no hay pedidos registrados.
+                    </div>
+                    <div th:unless="${#lists.isEmpty(ultimosPedidos)}" class="dm-table-wrap">
+                        <table class="table dm-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Fecha</th>
+                                    <th>Cliente</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="p : ${ultimosPedidos}">
+                                    <td th:text="${p.idPedidoPed}">1</td>
+                                    <td th:text="${p.fechaPed != null ? #temporals.format(p.fechaPed, 'yyyy-MM-dd') : '—'}">2026-04-05</td>
+                                    <td th:text="${p.cliente != null and p.cliente.persona != null ? p.cliente.persona.nombreCompleto : '—'}">Cliente</td>
+                                    <td>
+                                        <span th:if="${p.estadoPedido != null}"
+                                              th:with="estado=${#strings.toLowerCase(p.estadoPedido.nombreEpd)}"
+                                              class="badge"
+                                              th:classappend="${estado.contains('pend') ? 'dm-badge-warning' :
+                                                              (estado.contains('cancel') ? 'dm-badge-danger' :
+                                                              (estado.contains('entreg') or estado.contains('paga') or estado.contains('complet') ? 'dm-badge-success' :
+                                                              'dm-badge-soft'))}"
+                                              th:text="${p.estadoPedido.nombreEpd}">Pendiente</span>
+                                        <span th:if="${p.estadoPedido == null}" class="badge dm-badge-soft">—</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Productos con bajo stock -->
+            <div class="col-12 col-lg-6">
+                <div class="dm-panel">
+                    <div class="dm-panel-head">Productos con bajo stock</div>
+                    <div th:if="${#lists.isEmpty(bajoStock)}" class="dm-panel-empty">
+                        <i class="bi bi-check2-circle d-block mb-2" style="font-size: 1.5rem; color: var(--success);"></i>
+                        Inventario saludable, sin productos en riesgo.
+                    </div>
+                    <div th:unless="${#lists.isEmpty(bajoStock)}" class="dm-table-wrap">
+                        <table class="table dm-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th class="text-end">Stock</th>
+                                    <th class="text-end">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="r : ${bajoStock}">
+                                    <td th:text="${r.nombre}">Producto</td>
+                                    <td class="text-end" style="color: var(--danger); font-weight: 600;"
+                                        th:text="${r.stock}">0</td>
+                                    <td class="text-end">
+                                        <span th:if="${r.agotado}" class="badge dm-badge-danger">Agotado</span>
+                                        <span th:unless="${r.agotado}" class="badge dm-badge-danger">Bajo</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

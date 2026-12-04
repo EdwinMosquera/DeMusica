@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+        <header class="dm-admin-header">
+            <h1 class="h3 mb-0"><i class="bi bi-person-badge"></i> Empleados</h1>
+            <a th:if="${permisos.insertar('/admin/empleados')}" th:href="@{/admin/empleados/nuevo}" class="btn dm-btn-primary">
+                <i class="bi bi-plus-lg"></i> Nuevo empleado
+            </a>
+        </header>
+
+        <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="dm-table-wrap">
+            <table class="table dm-table align-middle">
+                <thead>
+                    <tr><th>Documento</th><th>Nombre</th><th>Correo</th>
+                        <th>Rol</th><th>Activo</th>
+                        <th class="text-end">Acciones</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="e : ${empleados}">
+                        <td th:text="${e.documentoEmp}">000</td>
+                        <td th:text="${e.persona.nombreCompleto}">Empleado</td>
+                        <td th:text="${e.persona.correoPerso}">@</td>
+                        <td>
+                            <span class="badge dm-badge-soft" th:text="${e.rol.nombreRol}">ROL</span>
+                        </td>
+                        <td>
+                            <span th:if="${e.activoEmp == '1'}" class="badge dm-badge-success">Activo</span>
+                            <span th:if="${e.activoEmp == '0'}" class="badge dm-badge-danger">Inactivo</span>
+                        </td>
+
+                        <td class="text-end">
+                            <form th:if="${permisos.actualizar('/admin/empleados')}"
+                                  th:action="@{'/admin/empleados/clave/' + ${e.documentoEmp}}"
+                                  method="post" class="d-inline me-1"
+                                  onsubmit="return confirm('Generar una contraseña temporal para este empleado?');">
+                                <button type="submit" class="dm-btn-icon dm-btn-icon-edit"
+                                        title="Restablecer contraseña">
+                                    <i class="bi bi-key"></i>
+                                </button>
+                            </form>
+
+                            <a th:if="${permisos.actualizar('/admin/empleados')}"
+                               th:href="@{'/admin/empleados/editar/' + ${e.documentoEmp}}"
+                               class="dm-btn-icon dm-btn-icon-edit" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+
+                            <!-- Activar / desactivar: los empleados no se eliminan,
+                                 se desactivan (un inactivo no puede iniciar sesion). -->
+                            <form th:if="${e.activoEmp == '1' and permisos.actualizar('/admin/empleados')}"
+                                  th:action="@{'/admin/empleados/desactivar/' + ${e.documentoEmp}}"
+                                  method="post" class="d-inline ms-1"
+                                  onsubmit="return confirm('¿Desactivar este empleado? No podra iniciar sesion.');">
+                                <button type="submit" class="dm-btn-icon dm-btn-icon-delete"
+                                        title="Desactivar">
+                                    <i class="bi bi-person-dash"></i>
+                                </button>
+                            </form>
+
+                            <form th:if="${e.activoEmp != '1' and permisos.actualizar('/admin/empleados')}"
+                                  th:action="@{'/admin/empleados/activar/' + ${e.documentoEmp}}"
+                                  method="post" class="d-inline ms-1">
+                                <button type="submit" class="dm-btn-icon dm-btn-icon-edit"
+                                        title="Activar">
+                                    <i class="bi bi-person-check"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

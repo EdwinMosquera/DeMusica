@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <h2 class="dm-section-title mb-4"><i class="bi bi-receipt"></i> Mis pedidos</h2>
+
+    <div th:if="${#lists.isEmpty(pedidos)}" class="dm-empty py-5 text-center">
+        <i class="bi bi-bag-x display-4 d-block mb-3"></i>
+        <p>Aun no tienes pedidos.</p>
+        <a th:href="@{/}" class="btn dm-btn-primary">Ir al catalogo</a>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(pedidos)}" class="dm-table-wrap">
+        <table class="table dm-table align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Items</th>
+                    <th class="text-end">Total</th>
+                    <th>Factura</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="p : ${pedidos}">
+                    <td th:text="${p.idPedidoPed}">1</td>
+                    <td th:text="${#temporals.format(p.fechaPed, 'yyyy-MM-dd')}">2026-01-01</td>
+                    <td>
+                        <span class="badge dm-badge-state" th:text="${p.estadoPedido.nombreEpd}">PENDIENTE</span>
+                    </td>
+                    <td th:text="${#lists.size(p.detalles)}">1</td>
+                    <td class="text-end">
+                        <span th:with="total=${#aggregates.sum(p.detalles.![getSubtotal()])}"
+                              th:text="${'$' + #numbers.formatInteger(total, 0, 'POINT')}">$0</span>
+                    </td>
+                    <td>
+                        <a th:href="@{'/factura/' + ${p.idPedidoPed} + '/pdf'}"
+                           target="_blank"
+                           class="btn btn-sm dm-btn-outline">
+                            <i class="bi bi-file-earmark-pdf"></i> PDF
+                        </a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: modalCarrito}"></div>
+<div th:replace="~{fragments/layout :: toastContainer}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: whatsappFloat}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+        <header class="dm-admin-header">
+            <h1 class="h3 mb-0"><i class="bi bi-cart-plus"></i> Nueva compra</h1>
+            <a th:href="@{/admin/compras}" class="btn dm-btn-outline">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </header>
+
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <form th:action="@{/admin/compras/guardar}" method="post" id="form-compra">
+            <div class="dm-admin-section-card">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Empleado</label>
+                        <select name="docEmpleado" class="form-select dm-input" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option th:each="e : ${empleados}"
+                                    th:value="${e.documentoEmp}"
+                                    th:text="${e.persona.nombreCompleto}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Proveedor</label>
+                        <select name="nitProveedor" class="form-select dm-input" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option th:each="p : ${proveedores}"
+                                    th:value="${p.nitProv}"
+                                    th:text="${p.nombreProv}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Estado</label>
+                        <select name="idEstado" class="form-select dm-input" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option th:each="e : ${estados}"
+                                    th:value="${e.idEstadoEcom}"
+                                    th:text="${e.nombreEcom}"></option>
+                        </select>
+                        <small class="text-muted">Si selecciona "RECIBIDA" se actualiza el inventario.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dm-admin-section-card mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Lineas</h5>
+                    <button type="button" id="btn-agregar-linea" class="btn btn-sm dm-btn-outline">
+                        <i class="bi bi-plus-lg"></i> Agregar producto
+                    </button>
+                </div>
+                <table class="table dm-table align-middle" id="tabla-lineas">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th style="width:120px;">Cantidad</th>
+                            <th style="width:160px;">Precio unitario</th>
+                            <th style="width:50px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn dm-btn-primary">
+                    <i class="bi bi-check-lg"></i> Guardar compra
+                </button>
+                <a th:href="@{/admin/compras}" class="btn dm-btn-outline">Cancelar</a>
+            </div>
+        </form>
+    </main>
+</div>
+
+<script th:inline="javascript">
+const productos = /*[[${productos}]]*/ [];
+const tbody = document.querySelector('#tabla-lineas tbody');
+
+function nuevaLinea() {
+    const tr = document.createElement('tr');
+    const opts = productos.map(p =>
+        `<option value="${p.idProductoPro}">${p.nombrePro}</option>`).join('');
+    tr.innerHTML = `
+        <td><select name="idProductos" class="form-select dm-input" required>
+            <option value="">-- Seleccionar --</option>${opts}
+        </select></td>
+        <td><input type="number" name="cantidades" min="1" value="1" class="form-control dm-input" required></td>
+        <td><input type="number" step="0.01" min="0" name="preciosUnitarios" class="form-control dm-input" required></td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()">
+            <i class="bi bi-x"></i>
+        </button></td>`;
+    tbody.appendChild(tr);
+}
+document.getElementById('btn-agregar-linea').addEventListener('click', nuevaLinea);
+nuevaLinea();
+</script>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

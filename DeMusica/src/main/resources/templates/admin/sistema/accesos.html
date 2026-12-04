@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+        <header class="dm-admin-header">
+            <h1 class="h3 mb-0"><i class="bi bi-key"></i> Accesos</h1>
+        </header>
+
+        <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="dm-admin-section-card"
+                     th:if="${permisos.insertar('/admin/accesos')}">
+                    <h5>Nuevo acceso</h5>
+                    <form th:action="@{/admin/accesos/guardar}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Perfil</label>
+                            <select name="idPerfil" class="form-select dm-input" required>
+                                <option value="" disabled selected>Selecciona un perfil</option>
+                                <option th:each="p : ${perfiles}"
+                                        th:value="${p.idPerfilPer}" th:text="${p.nombrePer}">Perfil</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Ruta</label>
+                            <select name="idRuta" class="form-select dm-input" required>
+                                <option value="" disabled selected>Selecciona una ruta</option>
+                                <option th:each="r : ${rutas}"
+                                        th:value="${r.idRutasRut}" th:text="${r.tituloRut}">Ruta</option>
+                            </select>
+                        </div>
+                        <label class="form-label">Permisos</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="consultaAcc" value="S" id="cConsulta" checked>
+                            <label class="form-check-label" for="cConsulta">Consultar</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="insertarAcc" value="S" id="cInsertar">
+                            <label class="form-check-label" for="cInsertar">Insertar</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="actualizarAcc" value="S" id="cActualizar">
+                            <label class="form-check-label" for="cActualizar">Actualizar</label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="eliminarAcc" value="S" id="cEliminar">
+                            <label class="form-check-label" for="cEliminar">Eliminar</label>
+                        </div>
+                        <button type="submit" class="btn dm-btn-primary w-100">
+                            <i class="bi bi-plus-lg"></i> Agregar
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="dm-table-wrap">
+                    <table class="table dm-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>Perfil</th><th>Ruta</th>
+                                <th class="text-center">C</th><th class="text-center">I</th>
+                                <th class="text-center">A</th><th class="text-center">E</th><th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="a : ${accesos}">
+                                <td th:text="${a.idAccesoAcc}">1</td>
+                                <td th:text="${a.perfil != null ? a.perfil.nombrePer : '—'}">Perfil</td>
+                                <td th:text="${a.ruta != null ? a.ruta.tituloRut : '—'}">Ruta</td>
+                                <td class="text-center">
+                                    <i th:classappend="${a.consultaAcc == 'S'} ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-muted'" class="bi"></i>
+                                </td>
+                                <td class="text-center">
+                                    <i th:classappend="${a.insertarAcc == 'S'} ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-muted'" class="bi"></i>
+                                </td>
+                                <td class="text-center">
+                                    <i th:classappend="${a.actualizarAcc == 'S'} ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-muted'" class="bi"></i>
+                                </td>
+                                <td class="text-center">
+                                    <i th:classappend="${a.eliminarAcc == 'S'} ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-muted'" class="bi"></i>
+                                </td>
+                                <td class="text-end">
+                                    <form th:if="${permisos.eliminar('/admin/accesos')}" th:action="@{'/admin/accesos/eliminar/' + ${a.idAccesoAcc}}"
+                                          method="post" class="d-inline"
+                                          onsubmit="return confirm('Eliminar este acceso?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

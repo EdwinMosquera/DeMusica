@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="dm-section-title">Metodos de pago</h1>
+        <p class="text-muted" style="max-width: 600px; margin: 0 auto;">
+            Aceptamos varios medios para que escojas el que mas te convenga.
+            Todos los pagos se coordinan por WhatsApp despues de confirmar tu pedido.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Bancolombia -->
+        <div class="col-md-6 col-lg-4" th:if="${pago.bancolombia.ahorros != null and !#strings.isEmpty(pago.bancolombia.ahorros)}">
+            <div class="dm-pago-card">
+                <div class="dm-pago-head">
+                    <div class="dm-pago-icon" style="background: #FDD031; color: #000;">
+                        <i class="bi bi-bank2"></i>
+                    </div>
+                    <div>
+                        <h5>Bancolombia</h5>
+                        <small class="text-muted">Transferencia o consignacion</small>
+                    </div>
+                </div>
+                <div class="dm-pago-body">
+                    <div class="dm-pago-field">
+                        <span class="dm-pago-label">Cuenta de ahorros</span>
+                        <code class="dm-pago-value"
+                              th:text="${pago.bancolombia.ahorros}"
+                              th:data-copy="${pago.bancolombia.ahorros}"
+                              onclick="copiar(this)">000-000000-00</code>
+                    </div>
+                    <div class="dm-pago-field" th:if="${pago.bancolombia.corriente != null and !#strings.isEmpty(pago.bancolombia.corriente)}">
+                        <span class="dm-pago-label">Cuenta corriente</span>
+                        <code class="dm-pago-value"
+                              th:text="${pago.bancolombia.corriente}"
+                              th:data-copy="${pago.bancolombia.corriente}"
+                              onclick="copiar(this)">000-000000-00</code>
+                    </div>
+                    <div class="dm-pago-field">
+                        <span class="dm-pago-label">Titular</span>
+                        <span class="dm-pago-text" th:text="${pago.titular}">Titular</span>
+                    </div>
+                    <div class="dm-pago-field">
+                        <span class="dm-pago-label">Cedula</span>
+                        <span class="dm-pago-text" th:text="${pago.cedula}">000.000.000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nequi -->
+        <div class="col-md-6 col-lg-4" th:if="${pago.nequi != null and !#strings.isEmpty(pago.nequi)}">
+            <div class="dm-pago-card">
+                <div class="dm-pago-head">
+                    <div class="dm-pago-icon" style="background: #210049; color: #fff;">
+                        <i class="bi bi-phone"></i>
+                    </div>
+                    <div>
+                        <h5>Nequi</h5>
+                        <small class="text-muted">Pago inmediato desde la app</small>
+                    </div>
+                </div>
+                <div class="dm-pago-body">
+                    <div class="dm-pago-field">
+                        <span class="dm-pago-label">Numero</span>
+                        <code class="dm-pago-value"
+                              th:text="${pago.nequi}"
+                              th:data-copy="${#strings.replace(pago.nequi, ' ', '')}"
+                              onclick="copiar(this)">300 000 0000</code>
+                    </div>
+                    <div class="dm-pago-field">
+                        <span class="dm-pago-label">A nombre de</span>
+                        <span class="dm-pago-text" th:text="${pago.titular}">Titular</span>
+                    </div>
+                </div>
+                <div class="dm-pago-foot">
+                    <i class="bi bi-info-circle"></i>
+                    Envianos el pantallazo del pago por WhatsApp.
+                </div>
+            </div>
+        </div>
+
+        <!-- Daviplata -->
+        <div class="col-md-6 col-lg-4" th:if="${pago.daviplata != null and !#strings.isEmpty(pago.daviplata)}">
+            <div class="dm-pago-card">
+                <div class="dm-pago-head">
+                    <div class="dm-pago-icon" style="background: #ED1C27; color: #fff;">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                    <div>
+                        <h5>Daviplata</h5>
+                        <small class="text-muted">Transferencia desde la app</small>
+                    </div>
+                </div>
+                <div class="dm-pago-body">
+                    <div class="dm-pago-field">
+                        <span class="dm-pago-label">Numero</span>
+                        <code class="dm-pago-value"
+                              th:text="${pago.daviplata}"
+                              th:data-copy="${#strings.replace(pago.daviplata, ' ', '')}"
+                              onclick="copiar(this)">300 000 0000</code>
+                    </div>
+                    <div class="dm-pago-field">
+                        <span class="dm-pago-label">A nombre de</span>
+                        <span class="dm-pago-text" th:text="${pago.titular}">Titular</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contra entrega -->
+        <div class="col-md-6 col-lg-4" th:if="${pago.contraentrega.ciudades != null and !#strings.isEmpty(pago.contraentrega.ciudades)}">
+            <div class="dm-pago-card">
+                <div class="dm-pago-head">
+                    <div class="dm-pago-icon" style="background: var(--success-soft); color: var(--success);">
+                        <i class="bi bi-cash-coin"></i>
+                    </div>
+                    <div>
+                        <h5>Pago contra entrega</h5>
+                        <small class="text-muted">Efectivo al recibir</small>
+                    </div>
+                </div>
+                <div class="dm-pago-body">
+                    <div class="dm-pago-field">
+                        <span class="dm-pago-label">Ciudades disponibles</span>
+                        <span class="dm-pago-text" th:text="${pago.contraentrega.ciudades}">Medellin</span>
+                    </div>
+                </div>
+                <div class="dm-pago-foot">
+                    <i class="bi bi-info-circle"></i>
+                    Coordinamos fecha y hora de entrega por WhatsApp.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Aviso de seguridad -->
+    <div class="dm-aviso-pago mt-5">
+        <i class="bi bi-shield-check"></i>
+        <div>
+            <strong>Antes de transferir, confirma siempre el monto por WhatsApp.</strong>
+            <p class="mb-0 mt-1">Nunca compartimos nuestros datos bancarios por otros canales.
+                Si recibes mensajes pidiendo dinero desde otro numero, ignoralos.</p>
+        </div>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: whatsappFloat}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+<script>
+    function copiar(elem) {
+        const texto = elem.getAttribute("data-copy") || elem.textContent;
+        navigator.clipboard.writeText(texto.trim()).then(() => {
+            const original = elem.textContent;
+            elem.textContent = "✓ Copiado";
+            elem.classList.add("dm-pago-copiado");
+            setTimeout(() => {
+                elem.textContent = original;
+                elem.classList.remove("dm-pago-copiado");
+            }, 1400);
+        }).catch(() => {
+            alert("No se pudo copiar. Selecciona y copia manualmente.");
+        });
+    }
+</script>
+
+<div th:replace="~{fragments/layout :: modalCarrito}"></div>
+<div th:replace="~{fragments/layout :: toastContainer}"></div>
+</body>
+</html>

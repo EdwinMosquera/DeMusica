@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+        <header class="dm-admin-header">
+            <h1 class="h3 mb-0"><i class="bi bi-pencil-square"></i> Actualizar empleado</h1>
+            <a th:href="@{/admin/empleados}" class="btn dm-btn-outline">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </header>
+
+        <div class="dm-admin-section-card">
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+            <form th:action="@{'/admin/empleados/actualizar/' + ${empleado.documentoEmp}}"
+                  method="post">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Documento</label>
+                        <input type="text" class="form-control dm-input"
+                               th:value="${empleado.documentoEmp}" readonly disabled>
+                        <small class="text-muted">El documento no se puede modificar.</small>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Rol</label>
+                        <select name="idRol" class="form-select dm-input" required>
+                            <option value="1"
+                                    th:selected="${empleado.rol != null and empleado.rol.idRol == 1}">
+                                ADMINISTRADOR
+                            </option>
+                            <option value="2"
+                                    th:selected="${empleado.rol != null and empleado.rol.idRol == 2}">
+                                EMPLEADO
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Estado</label>
+                        <select name="activoEmp" class="form-select dm-input" required>
+                            <option value="1" th:selected="${empleado.activoEmp == '1'}">Activo</option>
+                            <option value="0" th:selected="${empleado.activoEmp != '1'}">Inactivo</option>
+                        </select>
+                        <small class="text-muted">Un empleado inactivo no puede iniciar sesion.</small>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" name="nombre" class="form-control dm-input"
+                               th:value="${empleado.persona.nombrePerso}" required maxlength="50">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Primer apellido</label>
+                        <input type="text" name="apellido1" class="form-control dm-input"
+                               th:value="${empleado.persona.apellido1Perso}" required maxlength="50">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Segundo apellido</label>
+                        <input type="text" name="apellido2" class="form-control dm-input"
+                               th:value="${empleado.persona.apellido2Perso}" maxlength="50">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Correo</label>
+                        <input type="email" name="correo" class="form-control dm-input"
+                               th:value="${empleado.persona.correoPerso}" required maxlength="100">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Telefono</label>
+                        <input type="tel" name="telefono" class="form-control dm-input"
+                               th:value="${empleado.persona.telefonoPerso}" maxlength="10">
+                    </div>
+
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn dm-btn-primary">
+                        <i class="bi bi-check-lg"></i> Guardar cambios
+                    </button>
+                    <a th:href="@{/admin/empleados}" class="btn dm-btn-outline">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

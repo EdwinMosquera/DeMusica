@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+        <header class="dm-admin-header">
+            <h1 class="h3 mb-0">
+                <i class="bi bi-box"></i>
+                <span th:text="${producto.idProductoPro != null} ? 'Editar producto' : 'Nuevo producto'">Producto</span>
+            </h1>
+            <a th:href="@{/admin/productos}" class="btn dm-btn-outline">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </header>
+
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="dm-admin-section-card">
+            <form th:action="@{/admin/productos/guardar}" th:object="${producto}" method="post" enctype="multipart/form-data">
+                <input type="hidden" th:field="*{idProductoPro}">
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" class="form-control dm-input"
+                               th:field="*{nombrePro}" required maxlength="80">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Precio de venta (con IVA incluido)</label>
+                        <input type="number" step="0.01" min="0" class="form-control dm-input"
+                               th:field="*{precioVentaPro}" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Descripcion</label>
+                        <input type="text" class="form-control dm-input"
+                               th:field="*{descripcionPro}" maxlength="100">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Imagen del producto</label>
+                        <input type="file"
+                               name="imagenFile"
+                               class="form-control dm-input"
+                               accept="image/*">
+                        <input type="hidden" th:field="*{imagenUrlPro}" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Categoria</label>
+                        <select class="form-select dm-input" th:field="*{categoria.idCategoriaCat}" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option th:each="c : ${categorias}"
+                                    th:value="${c.idCategoriaCat}"
+                                    th:text="${c.nombreCat}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Marca</label>
+                        <select class="form-select dm-input" th:field="*{marca.idMarcaMar}" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option th:each="m : ${marcas}"
+                                    th:value="${m.idMarcaMar}"
+                                    th:text="${m.nombreMar}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Modelo</label>
+                        <select class="form-select dm-input" th:field="*{modelo.idModeloMod}" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option th:each="m : ${modelos}"
+                                    th:value="${m.idModeloMod}"
+                                    th:text="${m.nombreMod}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Estado</label>
+                        <select class="form-select dm-input" th:field="*{estadoProducto.idEstadoEpr}" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option th:each="e : ${estados}"
+                                    th:value="${e.idEstadoEpr}"
+                                    th:text="${e.nombreEpr}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn dm-btn-primary">
+                        <i class="bi bi-check-lg"></i> Guardar
+                    </button>
+                    <a th:href="@{/admin/productos}" class="btn dm-btn-outline">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

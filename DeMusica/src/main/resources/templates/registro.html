@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="dm-auth-card">
+                <h2 class="dm-auth-title">
+                    <i class="bi bi-person-plus"></i> Crear cuenta
+                </h2>
+
+                <div th:if="${error}" class="alert alert-danger" th:text="${error}">Error</div>
+
+                <form th:action="@{/registro}" th:object="${registro}" method="post">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Documento de identidad</label>
+                            <input type="text" class="form-control dm-input"
+                                   th:field="*{documento}" required maxlength="20">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Nombre</label>
+                            <input type="text" class="form-control dm-input"
+                                   th:field="*{nombre}" required maxlength="50">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Primer apellido</label>
+                            <input type="text" class="form-control dm-input"
+                                   th:field="*{apellido1}" required maxlength="50">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Segundo apellido</label>
+                            <input type="text" class="form-control dm-input"
+                                   th:field="*{apellido2}" maxlength="50">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Correo electronico</label>
+                            <input type="email" class="form-control dm-input"
+                                   th:field="*{correo}" required maxlength="100">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Telefono</label>
+                            <input type="tel" class="form-control dm-input"
+                                   th:field="*{telefono}" maxlength="10">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de nacimiento</label>
+                            <input type="date" class="form-control dm-input"
+                                   th:field="*{fechaNacimiento}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contrasena</label>
+                            <input type="password" class="form-control dm-input"
+                                   th:field="*{contrasena}" required minlength="6">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Direccion</label>
+                            <input type="text" class="form-control dm-input"
+                                   th:field="*{direccion}" maxlength="100">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn dm-btn-primary w-100 mt-4">
+                        Crear cuenta
+                    </button>
+                </form>
+
+                <hr class="dm-divider my-4">
+                <p class="text-center mb-0">
+                    Ya tienes cuenta?
+                    <a th:href="@{/login}" class="dm-link">Iniciar sesion</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: whatsappFloat}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

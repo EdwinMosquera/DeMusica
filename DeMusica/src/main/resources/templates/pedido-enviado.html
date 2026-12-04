@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="dm-confirmacion">
+        <div class="dm-confirmacion-icon">
+            <i class="bi bi-whatsapp"></i>
+        </div>
+
+        <h1 class="dm-confirmacion-titulo">Te llevamos a WhatsApp</h1>
+        <p class="dm-confirmacion-sub">
+            Tu pedido esta listo. En WhatsApp un asesor confirma disponibilidad,
+            te envia el total final con domicilio (si aplica) y coordinas el metodo de pago.
+        </p>
+
+        <div class="dm-confirmacion-pasos">
+            <div class="dm-paso">
+                <div class="dm-paso-num">1</div>
+                <div>
+                    <strong>Envia el mensaje</strong>
+                    <p>Se abrio WhatsApp con tu pedido pre-cargado. Solo dale enviar.</p>
+                </div>
+            </div>
+            <div class="dm-paso">
+                <div class="dm-paso-num">2</div>
+                <div>
+                    <strong>Espera la confirmacion</strong>
+                    <p>Te respondemos en horario de atencion (lun-sab, 9 AM a 7 PM)
+                        confirmando disponibilidad y total con envio.</p>
+                </div>
+            </div>
+            <div class="dm-paso">
+                <div class="dm-paso-num">3</div>
+                <div>
+                    <strong>Realiza el pago</strong>
+                    <p>Eliges Bancolombia, Nequi, Daviplata o contra-entrega.
+                        <a th:href="@{/metodos-de-pago}" class="dm-link">Ver metodos de pago</a>.</p>
+                </div>
+            </div>
+            <div class="dm-paso">
+                <div class="dm-paso-num">4</div>
+                <div>
+                    <strong>Recibe tu instrumento</strong>
+                    <p>Coordinamos entrega a domicilio o recogida en tienda.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dm-confirmacion-acciones">
+            <a th:href="@{/}" class="btn dm-btn-outline">
+                <i class="bi bi-house"></i> Volver al inicio
+            </a>
+            <a th:href="@{/metodos-de-pago}" class="btn dm-btn-primary">
+                <i class="bi bi-credit-card"></i> Ver metodos de pago
+            </a>
+        </div>
+
+        <a th:if="${idPedido != null}"
+           th:href="@{'/factura/' + ${idPedido} + '/pdf'}"
+           target="_blank"
+           class="btn dm-btn-outline">
+            <i class="bi bi-file-earmark-pdf"></i> Descargar factura
+        </a>
+
+        <p class="text-muted mt-4" style="font-size: 0.85rem;">
+            ¿No se abrio WhatsApp? <a th:href="${'https://wa.me/' + pago.whatsapp}"
+                                      target="_blank" class="dm-link">Abrir manualmente</a>
+        </p>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: modalCarrito}"></div>
+<div th:replace="~{fragments/layout :: toastContainer}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: whatsappFloat}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

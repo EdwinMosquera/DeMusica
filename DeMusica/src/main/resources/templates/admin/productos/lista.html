@@ -1,0 +1,72 @@
+ <!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+        <header class="dm-admin-header">
+            <h1 class="h3 mb-0"><i class="bi bi-box"></i> Productos</h1>
+            <a th:if="${permisos.insertar('/admin/productos')}" th:href="@{/admin/productos/nuevo}" class="btn dm-btn-primary">
+                <i class="bi bi-plus-lg"></i> Nuevo producto
+            </a>
+        </header>
+
+        <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="dm-table-wrap">
+            <table class="table dm-table align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Imagen</th>
+                        <th>Nombre</th>
+                        <th>Marca</th>
+                        <th>Categoria</th>
+                        <th>Precio</th>
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${productos}">
+                        <td th:text="${p.idProductoPro}">1</td>
+                        <td>
+                            <img th:src="@{'/uploads/productos/' + ${p.imagenUrlPro}}"
+                                 class="dm-thumb"
+                                 onerror="this.src='/img/placeholder.svg'">
+                        </td>
+                        <td th:text="${p.nombrePro}">Producto</td>
+                        <td th:text="${p.marca.nombreMar}">Marca</td>
+                        <td th:text="${p.categoria.nombreCat}">Categoria</td>
+                        <td th:text="${'$' + #numbers.formatInteger(p.precioVentaPro, 0, 'POINT')}">$0</td>
+                        <small class="text-muted">IVA incluido</small>
+                        <td>
+                            <span class="badge dm-badge-state" th:text="${p.estadoProducto.nombreEpr}">DISPONIBLE</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{'/admin/productos/editar/' + ${p.idProductoPro}}"
+                               class="btn btn-sm dm-btn-outline">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:if="${permisos.eliminar('/admin/productos')}" th:action="@{'/admin/productos/eliminar/' + ${p.idProductoPro}}"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Eliminar este producto?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

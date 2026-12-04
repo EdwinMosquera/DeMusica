@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+        <header class="dm-admin-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h1 class="h3 mb-0">
+                <i class="bi bi-graph-up"></i> <span th:text="${reporte.titulo()}">Reporte</span>
+            </h1>
+            <div class="d-flex gap-2">
+                <a th:href="@{/admin/reportes}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Reportes
+                </a>
+                <a th:href="@{'/admin/reportes/' + ${reporte.clave()} + '/pdf'(desde=${filtro.desde()},hasta=${filtro.hasta()},agrupar=${filtro.agrupar()},limite=${filtro.limite()},minimo=${filtro.minimo()})}"
+                   target="_blank" class="btn btn-sm dm-btn-primary">
+                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                </a>
+                <a th:href="@{'/admin/reportes/' + ${reporte.clave()} + '/csv'(desde=${filtro.desde()},hasta=${filtro.hasta()},agrupar=${filtro.agrupar()},limite=${filtro.limite()},minimo=${filtro.minimo()})}"
+                   class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Excel (CSV)
+                </a>
+            </div>
+        </header>
+
+        <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <!-- ===== Filtros: cada reporte muestra solo los que usa ===== -->
+        <div class="dm-admin-section-card mb-4">
+            <form th:action="@{'/admin/reportes/' + ${reporte.clave()}}" method="get"
+                  class="row g-3 align-items-end">
+
+                <th:block th:if="${reporte.clave() != 'stock-valorizado' and reporte.clave() != 'bajo-minimo'}">
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label">Desde</label>
+                        <input type="date" name="desde" class="form-control dm-input"
+                               th:value="${filtro.desde()}">
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label">Hasta</label>
+                        <input type="date" name="hasta" class="form-control dm-input"
+                               th:value="${filtro.hasta()}">
+                    </div>
+                </th:block>
+
+                <div class="col-sm-6 col-md-3" th:if="${reporte.clave() == 'ventas-periodo'}">
+                    <label class="form-label">Agrupar por</label>
+                    <select name="agrupar" class="form-select dm-input">
+                        <option value="DIA"  th:selected="${filtro.agrupar() == 'DIA'}">Dia</option>
+                        <option value="MES"  th:selected="${filtro.agrupar() == 'MES'}">Mes</option>
+                        <option value="ANIO" th:selected="${filtro.agrupar() == 'ANIO'}">Ano</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-6 col-md-3" th:if="${reporte.clave() == 'ventas-agrupadas'}">
+                    <label class="form-label">Agrupar por</label>
+                    <select name="agrupar" class="form-select dm-input">
+                        <option value="CATEGORIA" th:selected="${filtro.agrupar() == 'CATEGORIA'}">Categoria</option>
+                        <option value="MARCA"     th:selected="${filtro.agrupar() == 'MARCA'}">Marca</option>
+                        <option value="MODELO"    th:selected="${filtro.agrupar() == 'MODELO'}">Modelo</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-6 col-md-3" th:if="${reporte.clave() == 'mas-vendidos'}">
+                    <label class="form-label">Cuantos mostrar</label>
+                    <input type="number" name="limite" min="1" max="200"
+                           class="form-control dm-input" th:value="${filtro.limite()}">
+                </div>
+
+                <div class="col-sm-6 col-md-3" th:if="${reporte.clave() == 'bajo-minimo'}">
+                    <label class="form-label">Stock minimo</label>
+                    <input type="number" name="minimo" min="0" max="9999"
+                           class="form-control dm-input" th:value="${filtro.minimo()}">
+                    <small class="text-muted">Muestra los productos con ese stock o menos.</small>
+                </div>
+
+                <div class="col-sm-6 col-md-3">
+                    <button type="submit" class="btn dm-btn-primary w-100">
+                        <i class="bi bi-funnel"></i> Aplicar
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <p class="text-muted" th:text="${reporte.subtitulo()}">Subtitulo</p>
+
+        <!-- ===== Resultado ===== -->
+        <div th:if="${reporte.vacio()}" class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            No hay datos para los filtros seleccionados.
+        </div>
+
+        <div th:unless="${reporte.vacio()}" class="dm-table-wrap">
+            <table class="table dm-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th th:each="c : ${reporte.columnas()}"
+                            th:text="${c.titulo()}"
+                            th:classappend="${c.alineacion().name() == 'DERECHA'} ? ' text-end'
+                                          : (${c.alineacion().name() == 'CENTRO'} ? ' text-center' : '')">Columna</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="fila : ${reporte.filas()}">
+                        <td th:each="celda, it : ${fila}"
+                            th:text="${celda.texto()}"
+                            th:classappend="${reporte.columnas()[it.index].alineacion().name() == 'DERECHA'} ? ' text-end'
+                                          : (${reporte.columnas()[it.index].alineacion().name() == 'CENTRO'} ? ' text-center' : '')">valor</td>
+                    </tr>
+                </tbody>
+                <tfoot th:if="${reporte.totales() != null}">
+                    <tr class="dm-reporte-total">
+                        <th th:each="celda, it : ${reporte.totales()}"
+                            th:text="${celda.texto()}"
+                            th:classappend="${reporte.columnas()[it.index].alineacion().name() == 'DERECHA'} ? ' text-end'
+                                          : (${reporte.columnas()[it.index].alineacion().name() == 'CENTRO'} ? ' text-center' : '')">total</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <p class="text-muted mt-3">
+            <small th:text="'Filas: ' + ${reporte.filas().size()}">Filas: 0</small>
+        </p>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

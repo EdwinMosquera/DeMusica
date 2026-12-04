@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+        <header class="dm-admin-header">
+            <h1 class="h3 mb-0"><i class="bi bi-pencil-square"></i> Editar cliente</h1>
+            <a th:href="@{/admin/clientes}" class="btn dm-btn-outline">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </header>
+
+        <div class="dm-admin-section-card">
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+            <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
+
+            <form th:action="@{'/admin/clientes/actualizar/' + ${cliente.documentoCli}}"
+                  method="post">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Documento</label>
+                        <input type="text" class="form-control dm-input"
+                               th:value="${cliente.documentoCli}" readonly disabled>
+                        <small class="text-muted">El documento no se puede modificar.</small>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Fecha de registro</label>
+                        <input type="text" class="form-control dm-input"
+                               th:value="${cliente.persona.fechaCreacionPerso != null}
+                                         ? ${#temporals.format(cliente.persona.fechaCreacionPerso, 'yyyy-MM-dd')}
+                                         : '—'"
+                               readonly disabled>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" name="nombre" class="form-control dm-input"
+                               th:value="${cliente.persona.nombrePerso}" required maxlength="50">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Primer apellido</label>
+                        <input type="text" name="apellido1" class="form-control dm-input"
+                               th:value="${cliente.persona.apellido1Perso}" required maxlength="50">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Segundo apellido</label>
+                        <input type="text" name="apellido2" class="form-control dm-input"
+                               th:value="${cliente.persona.apellido2Perso}" maxlength="50">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Correo</label>
+                        <input type="email" name="correo" class="form-control dm-input"
+                               th:value="${cliente.persona.correoPerso}" required maxlength="100">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Telefono</label>
+                        <input type="tel" name="telefono" class="form-control dm-input"
+                               th:value="${cliente.persona.telefonoPerso}" maxlength="10">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Direccion</label>
+                        <input type="text" name="direccion" class="form-control dm-input"
+                               th:value="${cliente.direccionCli}" maxlength="100"
+                               placeholder="Calle, numero, ciudad...">
+                    </div>
+
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn dm-btn-primary">
+                        <i class="bi bi-check-lg"></i> Guardar cambios
+                    </button>
+                    <a th:href="@{/admin/clientes}" class="btn dm-btn-outline">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

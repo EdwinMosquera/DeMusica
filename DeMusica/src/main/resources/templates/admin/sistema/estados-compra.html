@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+        <header class="dm-admin-header">
+            <h1 class="h3 mb-0"><i class="bi bi-cart-plus"></i> Estados de compra</h1>
+        </header>
+
+        <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="dm-admin-section-card"
+                     th:if="${permisos.insertar('/admin/estados-compra')}">
+                    <h5>Nuevo estado de compra</h5>
+                    <form th:action="@{/admin/estados-compra/guardar}" th:object="${nuevo}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+                            <input type="text" class="form-control dm-input"
+                                   th:field="*{nombreEcom}" required maxlength="50">
+                        </div>
+                        <button type="submit" class="btn dm-btn-primary w-100">
+                            <i class="bi bi-plus-lg"></i> Agregar
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="dm-table-wrap">
+                    <table class="table dm-table align-middle">
+                        <thead><tr><th>ID</th><th>Nombre</th><th></th></tr></thead>
+                        <tbody>
+                            <tr th:each="e : ${estados}">
+                                <td th:text="${e.idEstadoEcom}">1</td>
+                                <td th:text="${e.nombreEcom}">Estado</td>
+                                <td class="text-end">
+                                    <form th:if="${permisos.eliminar('/admin/estados-compra')}" th:action="@{'/admin/estados-compra/eliminar/' + ${e.idEstadoEcom}}"
+                                          method="post" class="d-inline"
+                                          onsubmit="return confirm('Eliminar este estado?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

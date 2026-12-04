@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body class="dm-admin-body">
+
+<div class="dm-admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <main class="dm-admin-main">
+        <header class="dm-admin-header">
+            <h1 class="h3 mb-0"><i class="bi bi-cart-plus"></i> Compras a proveedores</h1>
+            <a th:href="@{/admin/compras/nueva}" class="btn dm-btn-primary">
+                <i class="bi bi-plus-lg"></i> Nueva compra
+            </a>
+        </header>
+
+        <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="dm-table-wrap">
+            <table class="table dm-table align-middle">
+                <thead>
+                    <tr>
+                        <th>#</th><th>Fecha</th><th>Proveedor</th><th>Empleado</th>
+                        <th>Items</th><th class="text-end">Total</th>
+                        <th>Estado</th><th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="c : ${compras}">
+                        <td th:text="${c.idCompraCom}">1</td>
+                        <td th:text="${#temporals.format(c.fechaCompraCom, 'yyyy-MM-dd')}">2026-01-01</td>
+                        <td th:text="${c.proveedor.nombreProv}">Proveedor</td>
+                        <td th:text="${c.empleado.persona.nombreCompleto}">Empleado</td>
+                        <td th:text="${#lists.size(c.detalles)}">0</td>
+                        <td class="text-end" th:text="${'$' + #numbers.formatInteger(c.totalCom, 0, 'POINT')}">$0</td>
+                        <td>
+                            <span class="badge dm-badge-state" th:text="${c.estadoCompra.nombreEcom}">PENDIENTE</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{'/admin/compras/' + ${c.idCompraCom}}" class="btn btn-sm dm-btn-outline">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="dm-auth-card">
+                <h2 class="dm-auth-title">
+                    <i class="bi bi-box-arrow-in-right"></i> Iniciar sesion
+                </h2>
+
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}">Error</div>
+                <div th:if="${logout}" class="alert alert-success" role="alert"
+                     th:text="${logout}">Logout</div>
+                <div th:if="${param.registered != null}" class="alert alert-info">
+                    Cuenta creada. Ya puedes iniciar sesion.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Correo electronico</label>
+                        <input type="email" class="form-control dm-input"
+                               id="email" name="email" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contrasena</label>
+                        <input type="password" class="form-control dm-input"
+                               id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn dm-btn-primary w-100">Ingresar</button>
+                </form>
+
+                <p class="text-center mt-3 mb-0" style="font-size: .88rem;">
+                    <span style="color: var(--text-muted);">Olvidaste tu contraseña?</span>
+                    <a th:if="${pagoGlobal != null and pagoGlobal.whatsapp != null and !pagoGlobal.whatsapp.isBlank()}"
+                       th:href="@{https://wa.me/{numero}(numero=${pagoGlobal.whatsapp},text='Hola, olvide la contrasena de mi cuenta en DeMusica')}"
+                       target="_blank" rel="noopener noreferrer" class="dm-link">
+                        Escribenos por WhatsApp
+                    </a>
+                    <a th:if="${(pagoGlobal == null or pagoGlobal.whatsapp == null or pagoGlobal.whatsapp.isBlank())
+                                and redesGlobal != null and redesGlobal.correo != null and !redesGlobal.correo.isBlank()}"
+                       th:href="'mailto:' + ${redesGlobal.correo}" class="dm-link">
+                        Escribenos
+                    </a>
+                    <span style="color: var(--text-muted);">y te la restablecemos.</span>
+                </p>
+
+                <hr class="dm-divider my-4">
+                <p class="text-center mb-0">
+                    Aun no tienes cuenta?
+                    <a th:href="@{/registro}" class="dm-link">Crear cuenta</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: whatsappFloat}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

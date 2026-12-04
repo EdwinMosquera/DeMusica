@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<aside th:fragment="sidebar" class="dm-admin-sidebar">
+    <div class="dm-admin-brand">
+        <i class="bi bi-music-note-beamed"></i>
+        <span>DeMusica</span>
+        <small class="d-block">Panel</small>
+    </div>
+    <nav class="dm-admin-nav">
+        <a th:if="${permisos.consultar('/admin')}" th:href="@{/admin}"><i class="bi bi-speedometer2"></i> <span>Dashboard</span></a>
+
+        <div class="dm-admin-section">Catalogo</div>
+        <a th:if="${permisos.consultar('/admin/productos')}" th:href="@{/admin/productos}"><i class="bi bi-box"></i> <span>Productos</span></a>
+        <a th:if="${permisos.consultar('/admin/categorias')}" th:href="@{/admin/categorias}"><i class="bi bi-tags"></i> <span>Categorias</span></a>
+        <a th:if="${permisos.consultar('/admin/marcas')}" th:href="@{/admin/marcas}"><i class="bi bi-bookmark-star"></i> <span>Marcas</span></a>
+        <a th:if="${permisos.consultar('/admin/modelos')}" th:href="@{/admin/modelos}"><i class="bi bi-bookmark"></i> <span>Modelos</span></a>
+
+        <div class="dm-admin-section">Stock</div>
+        <a th:if="${permisos.consultar('/admin/inventario')}" th:href="@{/admin/inventario}"><i class="bi bi-clipboard-data"></i> <span>Inventario</span></a>
+
+        <div class="dm-admin-section">Compras</div>
+        <a th:if="${permisos.consultar('/admin/proveedores')}" th:href="@{/admin/proveedores}"><i class="bi bi-truck"></i> <span>Proveedores</span></a>
+        <a th:if="${permisos.consultar('/admin/compras')}" th:href="@{/admin/compras}"><i class="bi bi-cart-plus"></i> <span>Compras</span></a>
+
+        <div class="dm-admin-section">Ventas</div>
+        <a th:if="${permisos.consultar('/admin/pedidos')}" th:href="@{/admin/pedidos}"><i class="bi bi-bag-check"></i> <span>Pedidos</span></a>
+        <a th:if="${permisos.consultar('/admin/facturas')}" th:href="@{/admin/facturas}"><i class="bi bi-receipt-cutoff"></i> <span>Facturas</span></a>
+
+        <div class="dm-admin-section" th:if="${permisos.consultar('/admin/reportes')}">Reportes</div>
+        <a th:if="${permisos.consultar('/admin/reportes')}" th:href="@{/admin/reportes}"><i class="bi bi-graph-up"></i> <span>Reportes</span></a>
+
+        <div class="dm-admin-section" sec:authorize="hasRole('ADMINISTRADOR')">Personas</div>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:if="${permisos.consultar('/admin/personas')}" th:href="@{/admin/personas}"><i class="bi bi-people-fill"></i> <span>Personas</span></a>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:if="${permisos.consultar('/admin/empleados')}" th:href="@{/admin/empleados}"><i class="bi bi-person-badge"></i> <span>Empleados</span></a>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:if="${permisos.consultar('/admin/clientes')}" th:href="@{/admin/clientes}"><i class="bi bi-person-hearts"></i> <span>Clientes</span></a>
+
+        <div class="dm-admin-section" sec:authorize="hasRole('ADMINISTRADOR')">Sistema</div>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:if="${permisos.consultar('/admin/roles')}" th:href="@{/admin/roles}"><i class="bi bi-shield-lock"></i> <span>Roles</span></a>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:if="${permisos.consultar('/admin/perfiles')}" th:href="@{/admin/perfiles}"><i class="bi bi-person-vcard"></i> <span>Perfiles</span></a>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:if="${permisos.consultar('/admin/rutas')}" th:href="@{/admin/rutas}"><i class="bi bi-signpost-split"></i> <span>Rutas</span></a>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:if="${permisos.consultar('/admin/accesos')}" th:href="@{/admin/accesos}"><i class="bi bi-key"></i> <span>Accesos</span></a>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:if="${permisos.consultar('/admin/estados-pedido')}" th:href="@{/admin/estados-pedido}"><i class="bi bi-clock-history"></i> <span>Estados pedido</span></a>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:if="${permisos.consultar('/admin/estados-producto')}" th:href="@{/admin/estados-producto}"><i class="bi bi-box-seam"></i> <span>Estados producto</span></a>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:if="${permisos.consultar('/admin/estados-compra')}" th:href="@{/admin/estados-compra}"><i class="bi bi-cart-check"></i> <span>Estados compra</span></a>
+
+        <hr>
+        <a th:href="@{/}"><i class="bi bi-house-door"></i> <span>Volver al sitio</span></a>
+    </nav>
+</aside>
+
+</body>
+</html>
